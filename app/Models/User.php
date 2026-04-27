@@ -2,7 +2,8 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Models\Bid;
+use App\Models\Review;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -70,6 +71,16 @@ class User extends Authenticatable
     public function bids()
     {
         return $this->hasMany(Bid::class, 'freelancer_id');
+    }
+
+    public function reviews()
+    {
+        return $this->hasMany(Review::class, 'freelancer_id');
+    }
+
+    public function getAverageRatingAttribute(): float
+    {
+        return cache()->get("freelancer_average_rating:{$this->id}", round($this->reviews()->avg('rating') ?? 0.0, 2));
     }
 
     public function getFullNameAttribute(): string
